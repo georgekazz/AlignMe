@@ -6,27 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Alignment</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="icon" href="./img/favicon.png" type="image/x-icon">
-    <link rel="stylesheet" href="css/dashboard.css" />
+    @include('partials.app')
+    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}" />
 </head>
 
-<body class="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 min-h-screen flex flex-col">
+<body class="app-bg min-h-screen flex flex-col">
 
-    <header class="glass sticky top-0 z-40 shadow-lg">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div
-                    class="w-10 h-10 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl flex items-center justify-center shrink-0">
-                    <img src="./img/favicon.png" alt="" class="w-6 h-6 object-contain">
-                </div>
-                <h1
-                    class="text-2xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent truncate">
-                    Alignment</h1>
-            </div>
-            <button id="logoutBtn"
-                class="bg-gradient-to-r from-yellow-400 to-orange-400 text-white px-5 py-2.5 rounded-xl font-semibold hover:shadow-lg transform hover:scale-105 transition-all">Logout</button>
-        </div>
-    </header>
+    @include('partials.nav')
 
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8 flex-1">
 
@@ -41,7 +27,7 @@
         </div>
 
         <!-- Quick actions -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             <div class="action-card hover:border-indigo-200">
                 <div class="action-icon bg-gradient-to-br from-indigo-500 to-purple-600">
                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -50,8 +36,8 @@
                     </svg>
                 </div>
                 <h3 class="text-lg font-bold text-gray-800 mb-1">Upload RDF</h3>
-                <p class="text-gray-600 text-sm mb-4">RDF, OWL, Turtle, N-Triples or JSON-LD</p>
-                <a href="./uploadfile" class="btn btn-primary w-full">Upload File</a>
+                <p class="action-stat"><strong id="statFiles">–</strong> <span id="statFilesLabel">files</span></p>
+                <a href="{{ url('/uploadfile') }}" class="btn btn-primary w-full">Upload File</a>
             </div>
             <div class="action-card hover:border-green-200">
                 <div class="action-icon bg-gradient-to-br from-green-500 to-emerald-600">
@@ -60,8 +46,8 @@
                     </svg>
                 </div>
                 <h3 class="text-lg font-bold text-gray-800 mb-1">Create Project</h3>
-                <p class="text-gray-600 text-sm mb-4">Combine two parsed files into a project</p>
-                <a href="./createproject" class="btn btn-green w-full">New Project</a>
+                <p class="action-stat"><strong id="statProjects">–</strong> <span id="statProjectsLabel">projects</span></p>
+                <a href="{{ url('/createproject') }}" class="btn btn-green w-full">New Project</a>
             </div>
             <div class="action-card hover:border-yellow-200">
                 <div class="action-icon bg-gradient-to-br from-yellow-500 to-orange-500">
@@ -71,8 +57,8 @@
                     </svg>
                 </div>
                 <h3 class="text-lg font-bold text-gray-800 mb-1">Vote</h3>
-                <p class="text-gray-600 text-sm mb-4">Review and vote on suggested links</p>
-                <a href="./vote" class="btn btn-amber w-full">Start Voting</a>
+                <p class="action-stat"><strong id="statToVote">–</strong> <span id="statToVoteLabel">links to review</span></p>
+                <a href="{{ url('/vote') }}" class="btn btn-amber w-full">Start Voting</a>
             </div>
             <div class="action-card hover:border-purple-200">
                 <div class="flex items-start justify-between">
@@ -83,9 +69,9 @@
                         </svg>
                     </div>
                 </div>
-                <h3 class="text-lg font-bold text-gray-800 mb-1">Direct Tree</h3>
-                <p class="text-gray-600 text-sm mb-4">Interactive force-directed graphs</p>
-                <a href="./force-tree" class="btn btn-primary w-full">Open</a>
+                <h3 class="text-lg font-bold text-gray-800 mb-1">Graph Explorer</h3>
+                <p class="action-stat"><span class="text-sm text-gray-500">Any parsed file as a graph</span></p>
+                <a href="{{ url('/force-tree') }}" class="btn btn-primary w-full">Open</a>
             </div>
         </section>
 
@@ -120,10 +106,21 @@
             </h2>
             <div class="rows">
                 <div class="row row-head projects-grid"><span>Name</span><span>File 1</span><span>File
-                        2</span><span>Created</span><span>Actions</span></div>
+                        2</span><span>Links</span><span>Created</span><span>Shared</span><span>Actions</span></div>
                 <div id="projectsList" class="rows">
                     <p class="muted p-2">Loading…</p>
                 </div>
+            </div>
+        </section>
+
+        <!-- Projects shared by other users -->
+        <section id="sharedSection" class="panel hidden">
+            <h2 class="panel-title mb-1">🤝 Shared by others <span id="sharedCount" class="muted font-normal"></span></h2>
+            <p class="muted text-sm mb-4">Projects other users made public. You can open them, add links and vote.</p>
+            <div class="rows">
+                <div class="row row-head shared-grid"><span>Name</span><span>File 1</span><span>File
+                        2</span><span>Owner</span><span>Links</span><span></span></div>
+                <div id="sharedList" class="rows"></div>
             </div>
         </section>
 
@@ -141,80 +138,14 @@
         </section>
     </main>
 
-    <footer class="py-4 text-center text-sm text-pink-500">&copy; <span id="current-year"></span> Alignment. All rights
-        reserved.</footer>
-
-    <!-- Confirm modal -->
-    <div id="confirmModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6" role="dialog" aria-modal="true">
-            <h3 id="confirmTitle" class="text-lg font-bold text-gray-900 mb-2"></h3>
-            <p id="confirmText" class="text-gray-600 mb-6"></p>
-            <div class="flex gap-3 justify-end">
-                <button id="confirmCancel" class="btn btn-ghost">Cancel</button>
-                <button id="confirmOk" class="btn" style="background:#dc2626;color:#fff">Delete</button>
-            </div>
-        </div>
-    </div>
+    <footer class="py-4 text-center text-sm text-pink-500">&copy; <span id="current-year"></span> Alignment</footer>
 
     <div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
 
     <script>
-        window.apiBaseUrl = "{{ config('api.base_url') }}";
-        const token = localStorage.getItem('token');
-        if (!token) window.location.href = './login';
+        const { getJSON, post, patch, del, toast, esc, fmtDate, shortUri, url } = AlignMe;
+        AlignMe.requireAuth();
         document.getElementById("current-year").textContent = new Date().getFullYear();
-
-        // ---------- helpers ----------
-        async function api(path, options = {}) {
-            const res = await fetch(window.apiBaseUrl + path, {
-                ...options,
-                headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', ...(options.headers || {}) },
-            });
-            if (res.status === 401) { localStorage.removeItem('token'); window.location.href = './login'; return; }
-            if (!res.ok) {
-                let msg = res.statusText;
-                try { msg = (await res.json()).detail || msg; } catch (_) { }
-                throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg));
-            }
-            return res;
-        }
-        const getJSON = (p) => api(p).then(r => r.json());
-        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const fmtDate = (d) => d ? new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
-        const shortUri = (u) => String(u || '').split(/[#/]/).filter(Boolean).pop() || u;
-
-        function toast(message, kind = 'info') {
-            const el = document.createElement('div');
-            el.className = `toast toast-${kind}`;
-            el.textContent = message;
-            document.getElementById('toasts').appendChild(el);
-            requestAnimationFrame(() => el.classList.add('show'));
-            setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, 4000);
-        }
-
-        function confirmDialog(title, text) {
-            return new Promise(resolve => {
-                const modal = document.getElementById('confirmModal');
-                document.getElementById('confirmTitle').textContent = title;
-                document.getElementById('confirmText').textContent = text;
-                modal.classList.remove('hidden');
-                const done = (v) => { modal.classList.add('hidden'); cleanup(); resolve(v); };
-                const onOk = () => done(true), onCancel = () => done(false);
-                const onKey = (e) => { if (e.key === 'Escape') done(false); };
-                const onBg = (e) => { if (e.target === modal) done(false); };
-                const cleanup = () => {
-                    document.getElementById('confirmOk').removeEventListener('click', onOk);
-                    document.getElementById('confirmCancel').removeEventListener('click', onCancel);
-                    document.removeEventListener('keydown', onKey);
-                    modal.removeEventListener('click', onBg);
-                };
-                document.getElementById('confirmOk').addEventListener('click', onOk);
-                document.getElementById('confirmCancel').addEventListener('click', onCancel);
-                document.addEventListener('keydown', onKey);
-                modal.addEventListener('click', onBg);
-                document.getElementById('confirmOk').focus();
-            });
-        }
 
         // ---------- user ----------
         let currentUser = null;
@@ -222,20 +153,17 @@
             currentUser = await getJSON('/me');
             document.getElementById('userName').textContent = currentUser.name;
         }
-        document.getElementById('logoutBtn').addEventListener('click', () => {
-            localStorage.removeItem('token');
-            window.location.href = './login';
-        });
 
         // ---------- files ----------
         let allFiles = [], currentPage = 1;
         const rowsPerPage = 8;
+        const isMine = (file) => currentUser && file.owner_id === currentUser.id;
 
         async function loadFiles() {
             try {
                 allFiles = await getJSON('/my-files');
-                allFiles.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-                currentPage = 1;
+                setStat('Files', allFiles.length, 'file', 'files');
+                allFiles.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
                 renderFiles();
             } catch (err) {
                 document.getElementById('filesList').innerHTML = `<p class="text-red-600 text-sm p-2">${esc(err.message)}</p>`;
@@ -247,7 +175,7 @@
             const f = document.getElementById('fileFilter').value;
             return allFiles.filter(file => {
                 if (q && !file.filename.toLowerCase().includes(q)) return false;
-                if (f === 'mine' && currentUser && file.owner_id !== currentUser.id) return false;
+                if (f === 'mine' && !isMine(file)) return false;
                 if (f === 'public' && !file.public) return false;
                 if (f === 'unparsed' && file.parsed) return false;
                 return true;
@@ -261,56 +189,14 @@
             list.innerHTML = '';
 
             if (!files.length) {
-                list.innerHTML = `<div class="text-center py-8"><p class="text-gray-700 font-medium">${allFiles.length ? 'No files match the filter.' : 'No files yet.'}</p>${allFiles.length ? '' : '<a href="./uploadfile" class="btn btn-primary mt-3">Upload your first file</a>'}</div>`;
+                list.innerHTML = `<div class="text-center py-8"><p class="text-gray-700 font-medium">${allFiles.length ? 'No files match the filter.' : 'No files yet.'}</p>${allFiles.length ? '' : `<a href="${url('/uploadfile')}" class="btn btn-primary mt-3">Upload your first file</a>`}</div>`;
                 document.getElementById('pagination').innerHTML = '';
                 return;
             }
 
             const totalPages = Math.ceil(files.length / rowsPerPage);
-            currentPage = Math.min(currentPage, totalPages);
-            files.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage).forEach(file => {
-                const mine = !currentUser || file.owner_id === currentUser.id;
-                const status = file.status === 'error'
-                    ? '<span class="badge badge-red">Parse failed</span>'
-                    : file.parsed ? '<span class="badge badge-green">Parsed</span>' : '<span class="badge badge-gray">Not parsed</span>';
-                const row = document.createElement('div');
-                row.className = 'row files-grid';
-                row.innerHTML = `
-                    <div class="min-w-0"><div class="font-medium text-gray-800 truncate" title="${esc(file.filename)}">${esc(file.filename)}</div>${mine ? '' : '<span class="muted text-xs">shared by another user</span>'}</div>
-                    <div><span class="cell-label">Type</span><span class="badge badge-indigo">${esc((file.filetype || '').toUpperCase())}</span></div>
-                    <div><span class="cell-label">Status</span>${status}</div>
-                    <div><span class="cell-label">Visibility</span>${file.public ? '<span class="badge badge-green">Public</span>' : '<span class="badge badge-gray">Private</span>'}</div>
-                    <div><span class="cell-label">Added</span><span class="text-sm text-gray-600">${fmtDate(file.created_at)}</span></div>
-                    <div class="cell-actions">
-                        <button class="btn btn-sm ${file.parsed ? 'btn-ghost' : 'btn-green'}" data-parse>${file.parsed ? 'Re-parse' : 'Parse'}</button>
-                        <button class="btn btn-sm btn-primary" data-view ${file.parsed ? '' : 'disabled title="Parse the file first"'}>SKOS Viewer</button>
-                        ${mine ? '<button class="btn btn-sm btn-danger" data-delete>Delete</button>' : ''}
-                    </div>`;
-
-                row.querySelector('[data-parse]').addEventListener('click', async (e) => {
-                    const btn = e.currentTarget;
-                    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Parsing…';
-                    try {
-                        const data = await api(`/files/${file.id}/parse`, { method: 'POST' }).then(r => r.json());
-                        toast(`Parsed ${file.filename}: ${data.triples_count} triples`, 'success');
-                        file.parsed = true; file.status = 'parsed';
-                    } catch (err) {
-                        toast(`Could not parse ${file.filename}: ${err.message}`, 'error');
-                        file.status = 'error';
-                    }
-                    renderFiles();
-                });
-                row.querySelector('[data-view]').addEventListener('click', () => window.open(`./skosviewer/${file.id}`, '_blank'));
-                row.querySelector('[data-delete]')?.addEventListener('click', async () => {
-                    if (!await confirmDialog('Delete file', `Delete "${file.filename}"? Files used in a project cannot be deleted.`)) return;
-                    try {
-                        await api(`/files/${file.id}`, { method: 'DELETE' });
-                        toast('File deleted', 'success');
-                        loadFiles();
-                    } catch (err) { toast(err.message, 'error'); }
-                });
-                list.appendChild(row);
-            });
+            currentPage = Math.min(Math.max(1, currentPage), totalPages);
+            files.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage).forEach(file => list.appendChild(fileRow(file)));
 
             const pag = document.getElementById('pagination');
             pag.innerHTML = '';
@@ -319,10 +205,68 @@
                     const b = document.createElement('button');
                     b.textContent = i;
                     b.className = `btn btn-sm ${i === currentPage ? 'btn-primary' : 'btn-ghost'}`;
+                    if (i === currentPage) b.setAttribute('aria-current', 'page');
                     b.addEventListener('click', () => { currentPage = i; renderFiles(); });
                     pag.appendChild(b);
                 }
             }
+        }
+
+        function fileRow(file) {
+            const mine = isMine(file);
+            const status = file.status === 'error'
+                ? '<span class="badge badge-red">Parse failed</span>'
+                : file.parsed ? '<span class="badge badge-green">Parsed</span>' : '<span class="badge badge-gray">Not parsed</span>';
+            const visibility = mine
+                ? `<label class="switch text-xs" title="Public files can be used by every user"><input type="checkbox" data-public ${file.public ? 'checked' : ''}><span class="track"></span><span>${file.public ? 'Public' : 'Private'}</span></label>`
+                : '<span class="badge badge-green">Public</span>';
+            const row = document.createElement('div');
+            row.className = 'row files-grid';
+            row.innerHTML = `
+                <div class="min-w-0"><div class="font-medium text-gray-800 truncate" title="${esc(file.filename)}">${esc(file.filename)}</div>${mine ? '' : '<span class="muted text-xs">shared by another user</span>'}</div>
+                <div><span class="cell-label">Type</span><span class="badge badge-indigo">${esc((file.filetype || '').toUpperCase())}</span></div>
+                <div><span class="cell-label">Status</span>${status}</div>
+                <div><span class="cell-label">Visibility</span>${visibility}</div>
+                <div><span class="cell-label">Added</span><span class="text-sm text-gray-600">${fmtDate(file.created_at)}</span></div>
+                <div class="cell-actions">
+                    <button class="btn btn-sm ${file.parsed ? 'btn-ghost' : 'btn-green'}" data-parse>${file.parsed ? 'Re-parse' : 'Parse'}</button>
+                    <a class="btn btn-sm btn-primary ${file.parsed ? '' : 'pointer-events-none opacity-50'}" href="${url('/skosviewer/' + file.id)}" target="_blank" rel="noopener" ${file.parsed ? '' : 'aria-disabled="true" title="Parse the file first"'}>Viewer</a>
+                    <a class="btn btn-sm btn-ghost ${file.parsed ? '' : 'pointer-events-none opacity-50'}" href="${url('/force-tree')}?file=${file.id}" ${file.parsed ? '' : 'aria-disabled="true"'}>Graph</a>
+                    ${mine ? '<button class="btn btn-sm btn-danger" data-delete>Delete</button>' : ''}
+                </div>`;
+
+            row.querySelector('[data-parse]').addEventListener('click', async (e) => {
+                const btn = e.currentTarget;
+                btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Parsing…';
+                try {
+                    const data = await post(`/files/${file.id}/parse`);
+                    toast(`Parsed ${file.filename}: ${data.triples_count.toLocaleString()} triples, ${data.concepts_count.toLocaleString()} concepts`, 'success');
+                    file.parsed = true; file.status = 'parsed';
+                } catch (err) {
+                    toast(`Could not parse ${file.filename}: ${err.message}`, 'error', 7000);
+                    file.status = 'error';
+                }
+                renderFiles();
+            });
+            row.querySelector('[data-public]')?.addEventListener('change', async (e) => {
+                const box = e.currentTarget;
+                box.disabled = true;
+                try {
+                    const updated = await patch(`/files/${file.id}`, { public: box.checked });
+                    file.public = updated.public;
+                    toast(file.public ? `${file.filename} is now public` : `${file.filename} is now private`, 'success');
+                } catch (err) { toast(err.message, 'error'); }
+                renderFiles();
+            });
+            row.querySelector('[data-delete]')?.addEventListener('click', async () => {
+                if (!await AlignMe.confirm('Delete file', `Delete "${file.filename}"? Files used in a project cannot be deleted.`)) return;
+                try {
+                    await del(`/files/${file.id}`);
+                    toast('File deleted', 'success');
+                    loadFiles();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            return row;
         }
         document.getElementById('fileSearch').addEventListener('input', () => { currentPage = 1; renderFiles(); });
         document.getElementById('fileFilter').addEventListener('change', () => { currentPage = 1; renderFiles(); });
@@ -333,67 +277,104 @@
             const list = document.getElementById('projectsList');
             try {
                 const projects = await getJSON('/my-projects');
-                projectNames = Object.fromEntries(projects.map(p => [p.id, p.name]));
+                setStat('Projects', projects.length, 'project', 'projects');
+                projects.forEach(p => projectNames[p.id] = p.name);
                 document.getElementById('projectsCount').textContent = `(${projects.length})`;
                 list.innerHTML = '';
                 if (!projects.length) {
-                    list.innerHTML = `<div class="text-center py-8"><p class="text-gray-700 font-medium">No projects yet.</p><p class="muted">Parse two files, then create a project to align them.</p><a href="./createproject" class="btn btn-green mt-3">New project</a></div>`;
+                    list.innerHTML = `<div class="text-center py-8"><p class="text-gray-700 font-medium">No projects yet.</p><p class="muted">Parse two files, then create a project to align them.</p><a href="${url('/createproject')}" class="btn btn-green mt-3">New project</a></div>`;
                     return;
                 }
-                projects.forEach(p => {
-                    const row = document.createElement('div');
-                    row.className = 'row projects-grid';
-                    row.innerHTML = `
-                        <div class="font-medium text-gray-800 truncate">${esc(p.name)}</div>
-                        <div class="truncate text-sm"><span class="cell-label">File 1</span>${esc(p.file1_name || '—')}</div>
-                        <div class="truncate text-sm"><span class="cell-label">File 2</span>${esc(p.file2_name || '—')}</div>
-                        <div class="text-sm text-gray-600"><span class="cell-label">Created</span>${fmtDate(p.created_at)}</div>
-                        <div class="cell-actions">
-                            <a href="./project/${p.id}" class="btn btn-sm btn-primary">Open</a>
-                            <button class="btn btn-sm btn-danger" data-delete>Delete</button>
-                        </div>`;
-                    row.querySelector('[data-delete]').addEventListener('click', async () => {
-                        if (!await confirmDialog('Delete project', `Delete "${p.name}"? All its links and votes will be removed. This cannot be undone.`)) return;
-                        try {
-                            const data = await api(`/projects/${p.id}`, { method: 'DELETE' }).then(r => r.json());
-                            toast(`Deleted "${p.name}" (${data.deleted_links} links)`, 'success');
-                            loadProjects(); loadLinks();
-                        } catch (err) { toast(err.message, 'error'); }
-                    });
-                    list.appendChild(row);
-                });
+                projects.forEach(p => list.appendChild(projectRow(p)));
             } catch (err) {
                 list.innerHTML = `<p class="text-red-600 text-sm p-2">${esc(err.message)}</p>`;
             }
+        }
+
+        function projectRow(p) {
+            const row = document.createElement('div');
+            row.className = 'row projects-grid';
+            row.innerHTML = `
+                <div class="font-medium text-gray-800 truncate" title="${esc(p.name)}">${esc(p.name)}</div>
+                <div class="truncate text-sm" title="${esc(p.file1_name || '')}"><span class="cell-label">File 1</span>${esc(p.file1_name || '—')}</div>
+                <div class="truncate text-sm" title="${esc(p.file2_name || '')}"><span class="cell-label">File 2</span>${esc(p.file2_name || '—')}</div>
+                <div class="text-sm"><span class="cell-label">Links</span>${p.links_count}</div>
+                <div class="text-sm text-gray-600"><span class="cell-label">Created</span>${fmtDate(p.created_at)}</div>
+                <div><label class="switch text-xs" title="Shared projects can be opened and voted on by every user"><input type="checkbox" data-share ${p.public ? 'checked' : ''}><span class="track"></span><span>${p.public ? 'Shared' : 'Private'}</span></label></div>
+                <div class="cell-actions">
+                    <a href="${url('/project/' + p.id)}" class="btn btn-sm btn-primary">Open</a>
+                    <button class="btn btn-sm btn-danger" data-delete>Delete</button>
+                </div>`;
+            row.querySelector('[data-share]').addEventListener('change', async (e) => {
+                const box = e.currentTarget;
+                box.disabled = true;
+                try {
+                    const updated = await patch(`/projects/${p.id}`, { public: box.checked });
+                    p.public = updated.public;
+                    box.nextElementSibling.nextElementSibling.textContent = p.public ? 'Shared' : 'Private';
+                    toast(p.public ? `"${p.name}" is shared: every user can open it and vote` : `"${p.name}" is private again`, 'success');
+                } catch (err) { box.checked = !box.checked; toast(err.message, 'error'); }
+                finally { box.disabled = false; }
+            });
+            row.querySelector('[data-delete]').addEventListener('click', async () => {
+                if (!await AlignMe.confirm('Delete project', `Delete "${p.name}"? Its ${p.links_count} link(s) and their votes will be removed. This cannot be undone.`)) return;
+                try {
+                    const data = await del(`/projects/${p.id}`);
+                    toast(`Deleted "${p.name}" (${data.deleted_links} links)`, 'success');
+                    loadProjects(); loadLinks();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            return row;
+        }
+
+        async function loadShared() {
+            try {
+                const shared = await getJSON('/projects/shared');
+                shared.forEach(p => projectNames[p.id] = p.name);
+                document.getElementById('sharedSection').classList.toggle('hidden', !shared.length);
+                document.getElementById('sharedCount').textContent = `(${shared.length})`;
+                const list = document.getElementById('sharedList');
+                list.innerHTML = '';
+                shared.forEach(p => {
+                    const row = document.createElement('div');
+                    row.className = 'row shared-grid';
+                    row.innerHTML = `
+                        <div class="font-medium text-gray-800 truncate" title="${esc(p.name)}">${esc(p.name)}</div>
+                        <div class="truncate text-sm"><span class="cell-label">File 1</span>${esc(p.file1_name || '—')}</div>
+                        <div class="truncate text-sm"><span class="cell-label">File 2</span>${esc(p.file2_name || '—')}</div>
+                        <div class="truncate text-sm"><span class="cell-label">Owner</span>${esc(p.owner_name || '—')}</div>
+                        <div class="text-sm"><span class="cell-label">Links</span>${p.links_count}</div>
+                        <div class="cell-actions justify-end"><a href="${url('/project/' + p.id)}" class="btn btn-sm btn-primary">Open</a></div>`;
+                    list.appendChild(row);
+                });
+            } catch (_) { /* optional section */ }
         }
 
         // ---------- links ----------
         async function loadLinks() {
             const list = document.getElementById('linksList');
             try {
-                const [links, types] = await Promise.all([getJSON('/links'), getJSON('/link-types?include_private=true')]);
-                const typeName = Object.fromEntries(types.map(t => [t.id, t.value ?? t.name ?? shortUri(t.inner)]));
+                const links = await getJSON('/links');
                 document.getElementById('linksCount').textContent = `(${links.length})`;
                 list.innerHTML = '';
                 if (!links.length) {
                     list.innerHTML = `<div class="text-center py-8"><p class="text-gray-700 font-medium">You haven't created any links yet.</p><p class="muted">Open a project, pick a concept and find matches.</p></div>`;
                     return;
                 }
-                links.sort((a, b) => (b.id || 0) - (a.id || 0));
                 links.forEach(l => {
                     const row = document.createElement('div');
                     row.className = 'row links-grid';
-                    const rel = l.link_type?.value ?? typeName[l.link_type_id] ?? `#${l.link_type_id}`;
+                    const rel = l.link_type?.name || l.link_type?.value || `#${l.link_type_id}`;
                     row.innerHTML = `
-                        <div class="min-w-0"><div class="font-medium text-gray-800 truncate" title="${esc(l.source_node)}">${esc(shortUri(l.source_node))}</div><div class="muted text-xs truncate">${esc(projectNames[l.project_id] || 'project ' + l.project_id)}</div></div>
-                        <div class="font-medium text-gray-800 truncate" title="${esc(l.target_node)}"><span class="cell-label">To</span>${esc(shortUri(l.target_node))}</div>
+                        <div class="min-w-0"><div class="font-medium text-gray-800 truncate" title="${esc(l.source_node)}">${esc(l.source_label || shortUri(l.source_node))}</div><div class="muted text-xs truncate">${esc(projectNames[l.project_id] || 'project ' + l.project_id)}</div></div>
+                        <div class="font-medium text-gray-800 truncate" title="${esc(l.target_node)}"><span class="cell-label">To</span>${esc(l.target_label || shortUri(l.target_node))}</div>
                         <div><span class="cell-label">Relation</span><span class="badge badge-indigo">${esc(rel)}</span></div>
                         <div class="text-sm"><span class="cell-label">Score</span>${l.suggestion_score != null ? Number(l.suggestion_score).toFixed(0) + '%' : '—'}</div>
                         <div class="text-sm"><span class="cell-label">Votes</span>👍 ${l.upvote ?? 0} &nbsp; 👎 ${l.downvote ?? 0}</div>
-                        <div class="cell-actions justify-end"><a href="./project/${l.project_id}" class="btn btn-sm btn-ghost">Open</a><button class="btn btn-sm btn-danger" data-delete>Delete</button></div>`;
+                        <div class="cell-actions justify-end"><a href="${url('/project/' + l.project_id)}" class="btn btn-sm btn-ghost">Open</a><button class="btn btn-sm btn-danger" data-delete>Delete</button></div>`;
                     row.querySelector('[data-delete]').addEventListener('click', async () => {
-                        if (!await confirmDialog('Delete link', `Remove the link ${shortUri(l.source_node)} → ${shortUri(l.target_node)}?`)) return;
-                        try { await api(`/links/${l.id}`, { method: 'DELETE' }); toast('Link deleted', 'success'); loadLinks(); }
+                        if (!await AlignMe.confirm('Delete link', `Remove the link "${l.source_label}" → "${l.target_label}"?`)) return;
+                        try { await del(`/links/${l.id}`); toast('Link deleted', 'success'); loadLinks(); loadProjects(); }
                         catch (err) { toast(err.message, 'error'); }
                     });
                     list.appendChild(row);
@@ -403,12 +384,24 @@
             }
         }
 
+        function setStat(name, n, one, many) {
+            document.getElementById('stat' + name).textContent = n.toLocaleString();
+            document.getElementById('stat' + name + 'Label').textContent = n === 1 ? one : many;
+        }
+        async function loadVoteCount() {
+            try {
+                const links = await getJSON('/links-vote');
+                setStat('ToVote', links.filter(l => !l.my_vote).length, 'link to review', 'links to review');
+            } catch (_) { document.getElementById('statToVote').textContent = '–'; }
+        }
+
         // ---------- init ----------
         (async () => {
             try { await loadUser(); } catch (err) { toast(err.message, 'error'); }
             loadFiles();
-            await loadProjects();
+            await Promise.all([loadProjects(), loadShared()]);
             loadLinks();
+            loadVoteCount();
         })();
     </script>
 </body>

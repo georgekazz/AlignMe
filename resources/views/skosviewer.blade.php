@@ -1,18 +1,19 @@
 <!doctype html>
-<html lang="el">
+<html lang="en">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>SKOS Viewer</title>
+    <title>SKOS Viewer - Alignment</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-    <link rel="icon" href="../img/favicon.png" type="image/x-icon">
-    <link rel="stylesheet" href="css/skosviewer.css" />
+    @include('partials.app')
+    <link rel="stylesheet" href="{{ asset('css/skosviewer.css') }}" />
 </head>
 
-<body class="bg-gray-100 font-sans">
-    <div class="max-w-7xl mx-auto my-4 sm:my-10 bg-white p-4 sm:p-8 rounded-2xl shadow-2xl" x-data="skosViewer()"
+<body class="app-bg min-h-screen">
+    @include('partials.nav')
+    <div class="max-w-7xl mx-auto my-4 sm:my-8 am-card p-4 sm:p-8" x-data="skosViewer()"
         x-init="init()" x-cloak>
 
         <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
@@ -23,10 +24,6 @@
                 <span x-show="data.length" x-text="'· ' + data.length + ' concepts'"></span></span>
         </div>
 
-        <a href="../dashboard"
-            class="inline-flex items-center gap-2 text-indigo-600 font-medium hover:text-indigo-800 transition mb-4">
-            <img src="../img/back-icon.png" alt="" class="w-5 h-5"> <span>Return to Dashboard</span>
-        </a>
 
         <p x-show="error" class="mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm" x-text="error"></p>
 
@@ -35,12 +32,12 @@
             <button @click="activeTab = 'list'"
                 :class="activeTab === 'list' ? 'border-indigo-600 text-indigo-600 border-b-2' : 'text-gray-500 hover:text-indigo-600'"
                 class="flex items-center gap-2 pb-2 text-lg font-medium">
-                <img src="../img/list.png" alt="" class="w-5 h-5"><span>List</span>
+                <img src="{{ asset('img/list.png') }}" alt="" class="w-5 h-5"><span>List</span>
             </button>
             <button @click="activeTab = 'tree'; if (!tree.length) buildTree()"
                 :class="activeTab === 'tree' ? 'border-indigo-600 text-indigo-600 border-b-2' : 'text-gray-500 hover:text-indigo-600'"
                 class="flex items-center gap-2 pb-2 text-lg font-medium">
-                <img src="../img/tree-list.png" alt="" class="w-5 h-5"><span>Tree</span>
+                <img src="{{ asset('img/tree-list.png') }}" alt="" class="w-5 h-5"><span>Tree</span>
             </button>
         </div>
 
@@ -52,13 +49,13 @@
                         class="p-2 border border-gray-300 rounded-lg w-full sm:w-80 focus:ring focus:ring-indigo-300" />
                     <span class="text-sm text-gray-500" x-text="filteredItems().length + ' shown'"></span>
                     <button @click="reload()"
-                        class="ml-auto px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition"
+                        class="ml-auto px-4 py-2 border border-gray-200 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition"
                         :disabled="loading">
-                        <span x-text="loading ? 'Loading…' : '🔄 Reload'"></span>
+                        <span x-text="loading ? 'Loading…' : 'Reload'"></span>
                     </button>
                 </div>
-                <div class="flex flex-wrap gap-1 justify-center border-t border-gray-200 pt-3">
-                    <template x-for="char in alphabet" :key="char">
+                <div class="flex flex-wrap gap-1 justify-center border-t border-gray-200 pt-3" x-show="letters().length > 1">
+                    <template x-for="char in letters()" :key="char">
                         <button @click="setLetterFilter(char)"
                             class="px-2 py-1 text-sm rounded-md border border-gray-200 hover:bg-indigo-100 hover:text-indigo-700 transition"
                             :class="{ 'bg-indigo-600 text-white border-indigo-600': letterFilter === char }"
@@ -66,7 +63,7 @@
                     </template>
                     <button @click="setLetterFilter('')"
                         class="px-3 py-1 ml-2 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100"
-                        :class="{ 'bg-indigo-600 text-white border-indigo-600': letterFilter === '' }">Όλα</button>
+                        :class="{ 'bg-indigo-600 text-white border-indigo-600': letterFilter === '' }">All</button>
                 </div>
             </div>
 
@@ -113,7 +110,7 @@
                         <h2 class="text-xl sm:text-2xl font-bold text-indigo-700" x-text="selected.Label"></h2>
                         <button @click="selected = null"
                             class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-md transition">←
-                            Επιστροφή</button>
+                            Back to list</button>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <template x-for="(value, key) in selected" :key="key">
@@ -157,7 +154,6 @@
     </div>
 
     <script>
-        window.apiBaseUrl = "{{ config('api.base_url') }}";
         const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ');
         const fmt = (v) => { v = String(v); return v.startsWith('http') ? `<a href="${esc(v)}" target="_blank" rel="noopener" class="text-indigo-600 underline break-all">${esc(v)}</a>` : esc(v); };
@@ -177,24 +173,28 @@
 
         function skosViewer() {
             return {
-                fileId: "{{ $fileId }}",
+                fileId: @json((int) $fileId),
                 fileName: "",
-                token: localStorage.getItem('token'),
                 data: [], tree: [], selected: null,
                 filter: "", letterFilter: "", activeTab: 'list',
                 loading: false, treeLoading: false, error: "",
-                alphabet: [..."ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"],
+                _letters: null,
 
-                async api(path) {
-                    const res = await fetch(window.apiBaseUrl + path, { headers: { Authorization: 'Bearer ' + this.token } });
-                    if (res.status === 401) { localStorage.removeItem('token'); window.location.href = '../login'; return; }
-                    if (!res.ok) { let m = res.statusText; try { m = (await res.json()).detail || m; } catch (_) { } throw new Error(m); }
-                    return res.json();
+                /** First letters that labels in this file actually start with (no dead buttons). */
+                letters() {
+                    if (this._letters && this._letters.n === this.data.length) return this._letters.list;
+                    const set = new Set(this.data.map(i => norm(i.label).charAt(0).toUpperCase()).filter(c => /\p{L}|\d/u.test(c)));
+                    const rank = (c) => /\d/.test(c) ? 2 : /[A-Z]/.test(c) ? 1 : 0;   // Greek, then Latin, then digits
+                    const list = [...set].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'el'));
+                    this._letters = { n: this.data.length, list };
+                    return list;
                 },
 
+                api(path) { return AlignMe.getJSON(path); },
+
                 async init() {
-                    if (!this.token) { window.location.href = '../login'; return; }
-                    this.api(`/files/${this.fileId}`).then(f => this.fileName = f.filename).catch(() => { });
+                    if (!AlignMe.requireAuth()) return;
+                    this.api(`/files/${this.fileId}`).then(f => { this.fileName = f.filename; document.title = `${f.filename} - SKOS Viewer - Alignment`; }).catch(() => { });
                     await this.loadSKOS();
                 },
 
@@ -215,7 +215,7 @@
                     const letter = norm(this.letterFilter);
                     return this.data.filter(i =>
                         (!f || norm(i.label).includes(f) || norm(i.subject).includes(f) || i.labels.some(l => norm(l.value).includes(f))) &&
-                        (!letter || i.labels.some(l => norm(l.value).startsWith(letter))));
+                        (!letter || norm(i.label).startsWith(letter)));
                 },
 
                 setLetterFilter(char) { this.letterFilter = this.letterFilter === char ? "" : char; },
@@ -244,7 +244,7 @@
 
                 formatValue(value) {
                     if (Array.isArray(value)) return value.map(fmt).join('<br>');
-                    return value ? fmt(value) : '<span class="text-gray-400">(κενό)</span>';
+                    return value ? fmt(value) : '<span class="text-gray-400">(empty)</span>';
                 },
 
                 async buildTree() {

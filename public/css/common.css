@@ -1,0 +1,100 @@
+/* Styles shared by every page (loaded before the page's own stylesheet). */
+[x-cloak] { display: none !important; }
+
+.toast {
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 0.875rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.25s, transform 0.25s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast-info { background: #4338ca; }
+.toast-success { background: #059669; }
+.toast-warn { background: #d97706; }
+.toast-error { background: #dc2626; }
+
+.spinner {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #fff;
+    animation: am-spin 0.8s linear infinite;
+    vertical-align: -2px;
+}
+@keyframes am-spin { to { transform: rotate(360deg); } }
+
+/* visible keyboard focus everywhere */
+:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+
+/* the "shared" switch used on the dashboard and the project page */
+.switch { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; user-select: none; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch .track { width: 2.25rem; height: 1.25rem; border-radius: 999px; background: #d1d5db; position: relative; transition: background 0.2s; flex-shrink: 0; }
+.switch .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform 0.2s; }
+.switch input:checked + .track { background: #059669; }
+.switch input:checked + .track::after { transform: translateX(1rem); }
+.switch input:focus-visible + .track { outline: 2px solid #6366f1; outline-offset: 2px; }
+.switch input:disabled + .track { opacity: 0.5; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- one look for every page ---------- */
+body { font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.app-bg { background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 45%, #fdf2f8 100%); color: #1f2937; }
+
+/* ---------- top navigation (partials/nav) ---------- */
+.am-nav { position: sticky; top: 0; z-index: 40; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid #e0e7ff; }
+.am-nav-inner { max-width: 80rem; margin: 0 auto; padding: 0.6rem 1rem; display: flex; align-items: center; gap: 1rem; }
+.am-brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.2rem; color: #4338ca; text-decoration: none; flex-shrink: 0; }
+.am-logo { width: 2.1rem; height: 2.1rem; border-radius: 0.6rem; background: linear-gradient(135deg, #4f46e5, #9333ea); display: inline-flex; align-items: center; justify-content: center; }
+.am-logo img { width: 1.25rem; height: 1.25rem; object-fit: contain; }
+.am-links { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+.am-links::-webkit-scrollbar { display: none; }
+.am-links a { padding: 0.45rem 0.8rem; border-radius: 0.55rem; font-size: 0.875rem; font-weight: 600; color: #4b5563; white-space: nowrap; text-decoration: none; transition: background 0.15s, color 0.15s; }
+.am-links a:hover { background: #eef2ff; color: #3730a3; }
+.am-links a.active { background: #e0e7ff; color: #3730a3; }
+.am-user { display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; }
+.am-avatar { width: 2rem; height: 2rem; border-radius: 999px; background: #e0e7ff; color: #3730a3; font-weight: 700; font-size: 0.8rem; display: inline-flex; align-items: center; justify-content: center; }
+.am-avatar:empty { visibility: hidden; }
+.am-user-name { font-size: 0.875rem; font-weight: 600; color: #374151; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-signout { font-size: 0.85rem; font-weight: 600; color: #4b5563; padding: 0.4rem 0.75rem; border-radius: 0.55rem; border: 1px solid #e5e7eb; background: #fff; }
+.am-signout:hover { background: #f9fafb; color: #111827; }
+@media (max-width: 767px) {
+    .am-nav-inner { flex-wrap: wrap; row-gap: 0.4rem; }
+    .am-links { order: 3; flex-basis: 100%; }
+    .am-user { margin-left: auto; }
+    .am-user-name { display: none; }
+}
+
+/* the main action of a form page */
+.am-primary { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.8rem 1rem; border-radius: 0.75rem; font-weight: 700; color: #fff; background: linear-gradient(90deg, #4f46e5, #7c3aed); box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3); transition: filter 0.15s, box-shadow 0.15s; }
+.am-primary:hover:not(:disabled) { filter: brightness(1.07); box-shadow: 0 6px 18px rgba(79, 70, 229, 0.4); }
+.am-primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.am-card { background: #fff; border-radius: 1.25rem; box-shadow: 0 10px 30px rgba(49, 46, 129, 0.1); border: 1px solid #eef2ff; }
+
+/* ---------- sign-in and registration pages ---------- */
+.auth-aside { position: sticky; top: 0; height: 100vh; flex-direction: column; justify-content: space-between; padding: 2.5rem 3rem; color: #fff; background: linear-gradient(135deg, #6e8efb, #a777e3); }
+.am-brand-light { color: #fff; }
+.am-brand-light .am-logo { background: rgba(255, 255, 255, 0.2); }
+.auth-step { display: flex; gap: 0.9rem; align-items: flex-start; }
+.auth-step > span { flex-shrink: 0; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: rgba(255, 255, 255, 0.2); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; }
+.auth-step strong { display: block; }
+.auth-step p { font-size: 0.875rem; color: #e0e7ff; margin-top: 0.15rem; }
+.auth-input { width: 100%; padding-top: 0.75rem; padding-bottom: 0.75rem; border: 1px solid #e5e7eb; border-radius: 0.75rem; background: #fff; color: #1f2937; transition: border-color 0.15s, box-shadow 0.15s; }
+.auth-input::placeholder { color: #9ca3af; }
+.auth-input:hover { border-color: #c7d2fe; }
+.auth-input:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2); }
+.auth-input[aria-invalid="true"] { border-color: #f87171; }
+.auth-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2); }
+.auth-label { display: block; font-size: 0.875rem; font-weight: 600; color: #374151; margin-bottom: 0.4rem; }
+@keyframes am-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.shake { animation: am-shake 0.4s ease; }
+[hidden] { display: none !important; }  /* Tailwind's flex/grid utilities would otherwise beat it */

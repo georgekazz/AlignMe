@@ -4,22 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload File - AlignMe</title>
+    <title>Upload File - Alignment</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="icon" href="./img/favicon.png" type="image/x-icon">
-    <link rel="stylesheet" href="css/uploadfile.css" />
+    @include('partials.app')
+    <link rel="stylesheet" href="{{ asset('css/uploadfile.css') }}" />
 </head>
 
-<body class="bg-gradient-to-r from-purple-600 to-indigo-500 min-h-screen flex items-center justify-center p-4">
+<body class="app-bg min-h-screen">
+    @include('partials.nav')
 
-    <div class="bg-white rounded-3xl shadow-2xl p-6 sm:p-10 max-w-md w-full">
-        <a href="./dashboard"
-            class="inline-flex items-center gap-2 px-4 py-2 bg-gray-200 text-indigo-500 rounded-lg hover:bg-gray-300 transition mb-6">
-            <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-            </svg>
-            Back to Dashboard
-        </a>
+    <main class="px-4 py-8 sm:py-12">
+    <div class="am-card p-6 sm:p-10 max-w-md w-full mx-auto">
 
         <h2 class="text-3xl font-bold text-indigo-900 mb-2 text-center">Upload RDF File</h2>
         <p class="text-center text-sm text-gray-500 mb-6">RDF/XML, OWL, Turtle, N3, N-Triples or JSON-LD · up to <span
@@ -59,13 +54,13 @@
             </label>
 
             <button type="submit" id="submitBtn" disabled
-                class="w-full bg-yellow-400 text-indigo-900 font-bold py-3 rounded-lg hover:bg-yellow-300 transition transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2">
+                class="am-primary">
                 <span id="btnLabel">Upload</span>
             </button>
 
             <div id="progressWrap" class="hidden">
                 <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-                    <div id="progress" class="bg-yellow-400 h-2 w-0 transition-all"></div>
+                    <div id="progress" class="bg-indigo-500 h-2 w-0 transition-all"></div>
                 </div>
             </div>
         </form>
@@ -73,20 +68,19 @@
         <div id="status" class="mt-4 text-sm rounded-lg p-3 hidden"></div>
 
         <div id="done" class="mt-4 hidden flex flex-col sm:flex-row gap-2">
-            <a href="./dashboard"
-                class="flex-1 text-center px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700">Go
-                to dashboard</a>
+            <a href="{{ url('/createproject') }}"
+                class="flex-1 text-center px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700">Create
+                a project</a>
             <button id="another"
                 class="flex-1 px-4 py-2 rounded-lg bg-gray-200 text-indigo-900 font-semibold hover:bg-gray-300">Upload
                 another</button>
         </div>
     </div>
 
-    <script>
-        window.apiBaseUrl = "{{ config('api.base_url') }}";
-        const token = localStorage.getItem('token');
-        if (!token) window.location.href = './login';
+    </main>
 
+    <script>
+        const token = AlignMe.requireAuth();
         const MAX_MB = 50;
         const ALLOWED = ['rdf', 'owl', 'xml', 'ttl', 'n3', 'nt', 'jsonld'];
         const $ = (id) => document.getElementById(id);
@@ -133,7 +127,7 @@
                 xhr.upload.onprogress = (e) => { if (e.lengthComputable) $('progress').style.width = (e.loaded / e.total * 100) + '%'; };
                 xhr.onload = () => {
                     let data = {}; try { data = JSON.parse(xhr.responseText); } catch (_) { }
-                    if (xhr.status === 401) { localStorage.removeItem('token'); window.location.href = './login'; return; }
+                    if (xhr.status === 401) { AlignMe.goToLogin(); return; }
                     xhr.status >= 200 && xhr.status < 300 ? resolve(data) : reject(new Error(data.detail ? (typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail)) : xhr.statusText));
                 };
                 xhr.onerror = () => reject(new Error('Network error — is the backend running?'));
@@ -158,10 +152,15 @@
                 let msg = `Uploaded "${data.filename}".`;
                 if ($('parseNow').checked) {
                     $('btnLabel').innerHTML = '<span class="spinner"></span> Parsing…';
-                    const res = await fetch(`${window.apiBaseUrl}/files/${data.id}/parse`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
-                    const p = await res.json().catch(() => ({}));
-                    if (res.ok) msg += ` Parsed ${p.triples_count} triples (${p.source_format}). It's ready to use in a project.`;
-                    else { setStatus(`${msg} But parsing failed: ${p.detail || res.statusText}. The file is saved — you can fix it and re-upload.`, 'err'); finish(); return; }
+                    try {
+                        const p = await AlignMe.post(`/files/${data.id}/parse`);
+                        msg += ` Parsed ${p.triples_count.toLocaleString()} triples and found ${p.concepts_count.toLocaleString()} concepts. It's ready to use in a project.`;
+                        if (!p.concepts_count) msg += ' Note: no concepts with labels were found, so there is nothing to align in this file.';
+                    } catch (err) {
+                        setStatus(`${msg} But parsing failed: ${err.message}. The file is saved; fix it and upload it again.`, 'err');
+                        finish();
+                        return;
+                    }
                 } else {
                     msg += ' Remember to parse it from the dashboard before using it in a project.';
                 }

@@ -1,26 +1,15 @@
 /* ---------- page ---------- */
-.hero-bg {
-    background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #4facfe);
-    background-size: 400% 400%;
-    animation: gradientShift 20s ease infinite;
-}
-@keyframes gradientShift {
-    0% {
-        background-position: 0% 50%;
-    }
-    50% {
-        background-position: 100% 50%;
-    }
-    100% {
-        background-position: 0% 50%;
-    }
+.project-bar {
+    background: rgba(255, 255, 255, 0.85);
+    border-bottom: 1px solid #e0e7ff;
 }
 
 .panel {
-    background: rgba(255, 255, 255, 0.94);
+    background: #fff;
+    border: 1px solid #eef2ff;
     border-radius: 16px;
     padding: 1rem;
-    box-shadow: 0 6px 24px rgba(49, 46, 129, 0.15);
+    box-shadow: 0 6px 24px rgba(49, 46, 129, 0.08);
 }
 @media (min-width: 768px) {
     .panel {
@@ -156,7 +145,7 @@
 
 .segmented {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     background: #eef2ff;
     border-radius: 10px;
     padding: 3px;
@@ -299,8 +288,11 @@
 .node-card.selected .arrow {
     color: #fff;
 }
-.arrow-collapsed {
-    transform: rotate(-90deg);
+.node-card .arrow {
+    transform: rotate(90deg);
+}
+.node-card .arrow.arrow-collapsed {
+    transform: none;
 }
 .node-children {
     margin-left: 0.9rem;
@@ -598,4 +590,24 @@
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
     }
+}
+
+/* ---------- additions ---------- */
+.node-card.scheme-node { cursor: default; font-weight: 700; color: #312e81; }
+.node-card .repeat-mark { color: #9ca3af; font-size: 0.75rem; margin-left: 0.25rem; }
+.vote-btn.active-up { background: #d1fae5; border-color: #34d399; }
+.vote-btn.active-down { background: #fee2e2; border-color: #f87171; }
+.badge-linked { background: #e5e7eb; color: #374151; }
+.readonly-banner { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 12px; padding: 0.6rem 0.9rem; font-size: 0.875rem; }
+
+.btn-text {
+    white-space: nowrap;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #4f46e5;
+    padding: 0.3rem 0.55rem;
+    border-radius: 8px;
+}
+.btn-text:hover {
+    background: #eef2ff;
 }

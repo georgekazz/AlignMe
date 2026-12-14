@@ -48,7 +48,9 @@
 .action-card {
     background: #fff;
     border-radius: 16px;
-    padding: 1.5rem;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
     border: 2px solid transparent;
     transition:
@@ -147,12 +149,13 @@
 }
 
 .btn-danger {
-    background: #ef4444;
-    color: #fff;
+    background: #fef2f2;
+    color: #dc2626;
 }
 
 .btn-danger:hover {
     background: #dc2626;
+    color: #fff;
 }
 
 .btn-sm {
@@ -218,17 +221,18 @@
     }
 
     .projects-grid {
-        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(
-                0,
-                1.5fr
-            ) 9rem minmax(0, 2fr);
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.3fr) minmax(0, 1.3fr) 4rem 6.5rem 8rem minmax(0, 1.4fr);
+    }
+
+    .shared-grid {
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.3fr) minmax(0, 1.3fr) 8rem 4rem minmax(0, 1fr);
     }
 
     .links-grid {
         grid-template-columns: minmax(0, 1.5fr) minmax(
                 0,
                 1.5fr
-            ) 8rem 5rem 6rem 6rem;
+            ) 8rem 5rem 6rem 9rem;
     }
 
     .row-head {
@@ -330,4 +334,27 @@
         transition: none !important;
         animation: none !important;
     }
+}
+
+.row-muted { opacity: 0.85; }
+
+.action-stat {
+    color: #4b5563;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    flex: 1;
+}
+.action-stat strong {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #1f2937;
+    margin-right: 0.15rem;
+}
+@media (min-width: 640px) {
+    .action-card { padding: 1.5rem; }
+}
+@media (max-width: 639px) {
+    .action-icon { width: 2.25rem; height: 2.25rem; margin-bottom: 0.6rem; }
+    .action-card h3 { font-size: 1rem; }
+    .action-card .btn { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 0.8rem; }
 }

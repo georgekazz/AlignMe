@@ -4,24 +4,19 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AlignMe - Graph Explorer</title>
+    <title>Alignment - Graph Explorer</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://d3js.org/d3.v7.min.js"></script>
-    <link rel="icon" href="./img/favicon.png" type="image/x-icon">
-    <link rel="stylesheet" href="css/forcedirectree.css" />
+    @include('partials.app')
+    <link rel="stylesheet" href="{{ asset('css/forcedirectree.css') }}" />
 </head>
 
-<body class="bg-gradient-to-br from-indigo-500 via-purple-100 to-pink-800 font-sans min-h-screen p-3 sm:p-6">
+<body class="app-bg min-h-screen">
+    @include('partials.nav')
 
-    <div class="max-w-7xl mx-auto space-y-4">
+    <div class="max-w-7xl mx-auto space-y-4 p-3 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <a href="./dashboard" class="btn btn-ghost">
-                <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-                </svg>
-                Back to Dashboard
-            </a>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-indigo-900 drop-shadow-md">Graph Explorer</h1>
+            <h1 class="text-2xl sm:text-3xl font-bold text-indigo-900">Graph Explorer</h1>
             <span class="text-sm text-indigo-900/70 hidden sm:inline">Click a node to see its details · double-click to
                 expand its children · drag to move</span>
         </div>
@@ -81,32 +76,20 @@
                 </div>
             </section>
         </div>
-        <footer class="text-indigo-100 text-sm text-center pt-4">&copy; <span id="year"></span> AlignMe</footer>
+        <footer class="text-indigo-100 text-sm text-center pt-4">&copy; <span id="year"></span> Alignment</footer>
     </div>
 
     <div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
 
     <script>
-        window.apiBaseUrl = "{{ config('api.base_url') }}";
-        const token = localStorage.getItem('token');
-        if (!token) window.location.href = './login';
+        AlignMe.requireAuth();
         document.getElementById('year').textContent = new Date().getFullYear();
 
         // ---------- helpers ----------
         const $ = (id) => document.getElementById(id);
-        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const { esc, toast } = AlignMe;
+        const api = (path, options = {}) => AlignMe.getJSON(path, options);
         const shortName = (u) => String(u || '').split(/[#/]/).filter(Boolean).pop() || u;
-        async function api(path, options = {}) {
-            const res = await fetch(window.apiBaseUrl + path, { ...options, headers: { Authorization: 'Bearer ' + token, ...(options.headers || {}) } });
-            if (res.status === 401) { localStorage.removeItem('token'); window.location.href = './login'; return; }
-            if (!res.ok) { let m = res.statusText; try { m = (await res.json()).detail || m; } catch (_) { } throw new Error(typeof m === 'string' ? m : JSON.stringify(m)); }
-            return res.json();
-        }
-        function toast(msg, kind = 'info') {
-            const el = document.createElement('div'); el.className = `toast toast-${kind}`; el.textContent = msg;
-            $('toasts').appendChild(el); requestAnimationFrame(() => el.classList.add('show'));
-            setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, 4000);
-        }
 
         // ---------- files ----------
         let files = [], activeFile = null;
@@ -136,7 +119,7 @@
                 card.addEventListener('click', (e) => { if (!e.target.closest('[data-parse]')) selectFile(f); });
                 card.querySelector('[data-parse]')?.addEventListener('click', async (e) => {
                     e.target.disabled = true; e.target.textContent = 'Parsing…';
-                    try { const r = await api(`/files/${f.id}/parse`, { method: 'POST' }); f.parsed = true; toast(`Parsed ${r.triples_count} triples`, 'success'); renderFiles(); selectFile(f); }
+                    try { const r = await AlignMe.post(`/files/${f.id}/parse`); f.parsed = true; toast(`Parsed ${r.triples_count} triples`, 'success'); renderFiles(); selectFile(f); }
                     catch (err) { toast(err.message, 'error'); e.target.disabled = false; e.target.textContent = 'Parse now'; }
                 });
                 box.appendChild(card);
@@ -181,6 +164,7 @@
         }
 
         function render(data) {
+            if (sim) sim.stop();          // otherwise every redraw leaves a simulation running
             const container = $('graphContainer');
             container.innerHTML = '';
             const width = container.clientWidth, height = container.clientHeight;
@@ -196,9 +180,12 @@
 
             sim = d3.forceSimulation(nodes)
                 .force('link', d3.forceLink(links).id(d => d.id).distance(d => d.relation === 'broader' ? 70 : 120).strength(d => d.relation === 'broader' ? 0.8 : 0.2))
-                .force('charge', d3.forceManyBody().strength(-220))
-                .force('collide', d3.forceCollide().radius(d => radius(d) + 14))
-                .force('center', d3.forceCenter(width / 2, height / 2));
+                .force('charge', d3.forceManyBody().strength(-220).distanceMax(320))
+                .force('collide', d3.forceCollide().radius(d => radius(d) + 22))
+                .force('center', d3.forceCenter(width / 2, height / 2))
+                // keep concepts without links near the middle instead of drifting off
+                .force('x', d3.forceX(width / 2).strength(0.06))
+                .force('y', d3.forceY(height / 2).strength(0.06));
 
             linkSel = gRoot.append('g').selectAll('line').data(links).join('line').attr('class', d => `link ${d.relation}`).attr('stroke-width', d => d.relation === 'broader' ? 1.5 : 1);
 
@@ -237,7 +224,7 @@
             if (!gRoot || !svg) return;
             const b = gRoot.node().getBBox(); if (!b.width || !b.height) return;
             const w = svg.attr('width'), h = svg.attr('height');
-            const scale = Math.min(0.9 * w / b.width, 0.9 * h / b.height, 2);
+            const scale = Math.max(0.45, Math.min(0.9 * w / b.width, 0.9 * h / b.height, 2));  // labels stay readable; pan for the rest
             const t = d3.zoomIdentity.translate(w / 2 - scale * (b.x + b.width / 2), h / 2 - scale * (b.y + b.height / 2)).scale(scale);
             svg.transition().duration(500).call(zoom.transform, t);
         }
@@ -247,8 +234,7 @@
         $('download').addEventListener('click', () => {
             if (!svg) return;
             const s = new XMLSerializer().serializeToString(svg.node());
-            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' }));
-            a.download = `${activeFile.filename}_graph.svg`; a.click();
+            AlignMe.download(new Blob([s], { type: 'image/svg+xml' }), `${activeFile.filename}_graph.svg`);
         });
         $('nodeSearch').addEventListener('input', (e) => {
             const q = e.target.value.trim().toLowerCase();
@@ -256,7 +242,11 @@
             nodeSel.classed('hit', d => q && d.name.toLowerCase().includes(q));
             if (q) { const hit = nodeSel.filter(d => d.name.toLowerCase().includes(q)).data()[0]; if (hit && hit.x != null) svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity.translate(svg.attr('width') / 2 - hit.x * 1.5, svg.attr('height') / 2 - hit.y * 1.5).scale(1.5)); }
         });
-        window.addEventListener('resize', () => { if (graphData) render(graphData); });
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => { if (graphData) render(graphData); }, 250);
+        });
 
         // ---------- node info ----------
         async function showNodeInfo(d) {
@@ -274,7 +264,7 @@
                     <ul class="text-sm space-y-1">${rows || '<li class="text-gray-500">No properties</li>'}</ul>
                     <div class="flex gap-2 mt-3">
                         <button class="btn btn-primary flex-1" data-focus>Focus here</button>
-                        <a class="btn btn-ghost" href="./skosviewer/${activeFile.id}" target="_blank">Open in viewer</a>
+                        <a class="btn btn-ghost" href="${AlignMe.url('/skosviewer/' + activeFile.id)}" target="_blank" rel="noopener">Open in viewer</a>
                     </div>`;
                 box.querySelector('[data-close]').addEventListener('click', () => { box.classList.add('hidden'); highlight(null); });
                 box.querySelector('[data-focus]').addEventListener('click', () => { $('rootSelect').value = d.id; drawGraph(d.id); });

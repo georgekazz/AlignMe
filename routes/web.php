@@ -1,51 +1,23 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ProjectTreeController;
 use App\Http\Controllers\ViewerController;
+use Illuminate\Support\Facades\Route;
 
+// The pages are static shells: all data comes from the AlignMe API (config/api.php),
+// called from the browser with the token stored at login.
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::view('/', 'welcome');
+Route::view('/login', 'login')->name('login');
+Route::view('/register', 'register')->name('register');
 
-Route::get('/login', function () {
-    return view('login'); // login page
-});
+Route::view('/dashboard', 'dashboard')->name('dashboard');
+Route::view('/uploadfile', 'uploadfile')->name('uploadfile');
+Route::view('/createproject', 'createproject')->name('createproject');
+Route::view('/vote', 'vote')->name('vote');
+Route::view('/force-tree', 'forcedirectedtree')->name('graph');
 
-Route::get('/register', function() {
-    return view('register');
-});
-
-Route::get('/project/{id}/tree', [ProjectTreeController::class, 'show'])->name('project.tree');
-
-
-Route::get('/dashboard', function() {
-    return view('dashboard');
-});
-
-Route::get('/uploadfile', function() {
-    return view('uploadfile');
-});
-
-Route::get('/createproject', function() {
-    return view('createproject');
-});
-
-
-Route::get('/project/{id}', function ($id) {
-    return view('project', ['projectId' => $id]);
-});
-
-
-Route::get('/vote', function() {
-    return view('vote');
-});
-
-Route::get('/force-tree', function() {
-    return view('forcedirectedtree');
-});
-
+Route::get('/project/{id}', fn (int $id) => view('project', ['projectId' => $id]))
+    ->whereNumber('id')->name('project');
 
 Route::get('/skosviewer/{fileId}', [ViewerController::class, 'show'])
-         ->name('skosviewer.show');
+    ->whereNumber('fileId')->name('skosviewer.show');
