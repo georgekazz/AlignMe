@@ -38,7 +38,7 @@
     <!-- Hero Wrapper -->
     <main class="flex-1 flex flex-col justify-center items-center text-center px-4 pb-12">
         <div class="animate__animated animate__fadeInDown max-w-3xl">
-            <h1 class="text-4xl md:text-6xl font-extrabold mb-5 leading-tight">Alignment<br><span class="text-yellow-300">together.</span></h1>
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-5 leading-tight">Welcome to<br><span class="text-yellow-300">Alignment</span></h1>
             <p class="text-lg md:text-xl mb-8 text-indigo-50">Alignment finds matching concepts between two SKOS, OWL or RDF vocabularies, in any language,
                 and lets your team review the matches before you publish them as SKOS mappings.</p>
             <div class="flex flex-wrap justify-center gap-3">
